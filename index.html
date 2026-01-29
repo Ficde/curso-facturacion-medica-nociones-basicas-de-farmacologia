@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 - Todos en la misma carpeta -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo Nociones básicas de Farmacología</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Conceptos básicos de farmacología, como medicamento, principio activo, excipiente, dosis, frecuencia y posología.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Riesgos del uso incorrecto de medicamentos y la importancia del cumplimiento terapéutico.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Situaciones cotidianas relacionadas con la administración de medicamentos, como olvidos, automedicación o confusión de horarios.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Buenas prácticas para el uso seguro de medicamentos mediante acciones concretas y hábitos responsables.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            [clickSoundEl, successSoundEl, hoverSoundEl].forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+        }
+
+        // ===== ACTIVIDADES: validaciones de texto simplificadas ===
+const modules = {
+
+    // ===================== SÍNTESIS =====================
+    sintesis: [
+        {
+            type: 'text',
+            badge: 'Medicamentos',
+            title: 'Concepto general',
+            instruction: 'Explicá qué es un medicamento y cuál es su finalidad principal.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('prevenc')) c++; // prevención
+                if (v.includes('tratamient')) c++; // tratamiento
+                if (v.includes('fisiologic')) c++; // fisiológicas
+                if (v.includes('alivi')) c++; // aliviar (extra)
+                if (v.includes('enfermed')) c++; // enfermedades (extra)
+                if (v.includes('funcion')) c++; // modificar (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá para qué se usan los medicamentos.',
+            explanation: 'Un medicamento es una preparación utilizada para prevenir, tratar o aliviar enfermedades, o para modificar funciones fisiológicas en beneficio de la persona.'
+        },
+        {
+            type: 'text',
+            badge: 'Composición',
+            title: 'Principio activo',
+            instruction: 'Explicá qué se entiende por principio activo dentro de un medicamento.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('sustanc')) c++; // sustancia
+                if (v.includes('efect')) c++; // efecto
+                if (v.includes('medicament')) c++; // acción
+                if (v.includes('terapeutic')) c++; // terapéutica (extra)
+                if (v.includes('responsabl')) c++; // responsable (extra)
+                if (v.includes('organism')) c++; // organismo (extra)
+                return c >= 2;
+            },
+            tutor: 'Identificá qué componente produce el efecto.',
+            explanation: 'El principio activo es la sustancia responsable del efecto terapéutico del medicamento en el organismo.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Composición del medicamento',
+            title: 'Función del excipiente',
+            instruction: 'Seleccioná funciones del excipiente.',
+            items: [
+                { text: 'dar estabilidad al principio activo', correct: true },
+                { text: 'producir el efecto terapéutico', correct: false },
+                { text: 'aportar color, sabor o volumen', correct: true },
+                { text: 'facilitar la administración', correct: true }
+            ],
+            tutor: 'El excipiente acompaña al principio activo.',
+            explanation: 'Los excipientes son sustancias inertes que permiten la correcta presentación y uso del medicamento.'
+        },
+        {
+            type: 'text',
+            badge: 'Presentación del medicamento',
+            title: 'Forma farmacéutica',
+            instruction: 'Explicá qué es la forma farmacéutica y para qué sirve.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('presentacion')) c++; // presentación
+                if (v.includes('administr')) c++; // administración
+                if (v.includes('medicament')) c++; // medicamento
+                if (v.includes('principi')) c++; // principio (extra)
+                if (v.includes('activ')) c++; // activo (extra)
+                if (v.includes('organism')) c++; // organismo (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá cómo se presenta el medicamento.',
+            explanation: 'La forma farmacéutica es la presentación que permite administrar el principio activo de manera adecuada al organismo.'
+        },
+        {
+            type: 'blanks',
+            badge: 'Composición básica',
+            title: 'Medicamento',
+            instruction: 
+                'Completá las frases.<br><br>' +
+                '1. Todo medicamento contiene uno o más __________ activos.<br>' +
+                '2. Las sustancias que acompañan al principio activo se llaman __________.',
+            blanks: ['principios', 'excipientes'],
+            tutor: 'Uno actúa, el otro acompaña.',
+            explanation: 'El medicamento combina principios activos con excipientes para lograr su efecto y correcta administración.'
+        },
+        {
+            type: 'text',
+            badge: 'Uso del medicamento',
+            title: 'Dosis',
+            instruction: 'Explicá qué se entiende por dosis.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('cantid')) c++; // cantidad
+                if (v.includes('segurid')) c++; // seguridad
+                if (v.includes('efect')) c++; // efecto
+                if (v.includes('administr')) c++; // administra (extra)
+                if (v.includes('desead')) c++; // lograr (extra)
+                if (v.includes('medicament')) c++; // deseado (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en cuánto se administra.',
+            explanation: 'La dosis es la cantidad de medicamento que se administra para lograr el efecto deseado de forma segura.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Dosis',
+            title: 'Factores que influyen',
+            instruction: 'Seleccioná factores que influyen en la dosis de un medicamento.',
+            items: [
+                { text: 'peso', correct: true },
+                { text: 'función renal o hepática', correct: true },
+                { text: 'color del envase', correct: false },
+                { text: 'edad', correct: true }
+            ],
+            tutor: 'Pensá en características del paciente.',
+            explanation: 'La dosis depende de condiciones individuales del paciente.'
+        },
+        {
+            type: 'text',
+            badge: 'Administración',
+            title: 'Frecuencia',
+            instruction: 'Explicá qué se entiende por frecuencia de administración.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('interval')) c++; // intervalo
+                if (v.includes('veces')) c++; // veces
+                if (v.includes('horari')) c++; // horario
+                if (v.includes('cuant')) c++; // cuantas (extra)
+                if (v.includes('dia')) c++; // día (extra)
+                if (v.includes('indic')) c++; // indicación (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá cada cuánto se administra.',
+            explanation: 'La frecuencia indica cuántas veces por día debe administrarse un medicamento según la indicación.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Tratamiento',
+            title: 'Cumplimiento',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'Suspender un medicamento antes de tiempo no genera consecuencias.', color: 'red' },
+                { text: 'Un tratamiento debe cumplirse durante el tiempo indicado, aunque el paciente se sienta mejor.', color: 'green' },
+                { text: 'Respetar la duración del tratamiento mejora su eficacia.', color: 'green' }
+            ],
+            tutor: 'No suspendas un tratamiento antes de tiempo.',
+            explanation: 'La duración indicada es parte fundamental del tratamiento.'
+        },
+        {
+            type: 'text',
+            badge: 'Indicaciones',
+            title: 'Posología',
+            instruction: 'Explicá qué es la posología.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('dosis')) c++; // dosis
+                if (v.includes('frecuenc')) c++; // frecuencia
+                if (v.includes('dura')) c++; // duración
+                if (v.includes('combin')) c++; // combinación (extra)
+                if (v.includes('indic')) c++; // indicada (extra)
+                if (v.includes('pacient')) c++; // paciente (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en la indicación completa.',
+            explanation: 'La posología es la combinación de dosis, frecuencia y duración del tratamiento indicada para cada paciente.'
+        },
+    ],
+
+    // ===================== ANÁLISIS CRÍTICO =====================
+    analisis: [
+        {
+            type: 'text',
+            badge: 'Uso del medicamento',
+            title: 'Errores frecuentes',
+            instruction: 'Explicá por qué el uso incorrecto de un medicamento puede generar riesgos para la salud.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('error')) c++; // error
+                if (v.includes('riesg')) c++; // riesgo
+                if (v.includes('dismin')) c++; // seguridad
+                if (v.includes('efect')) c++; // efectos (extra)
+                if (v.includes('desead')) c++; // deseados (extra)
+                if (v.includes('eficac')) c++; // eficacia (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en dosis y cumplimiento.',
+            explanation: 'El uso incorrecto puede provocar efectos no deseados, disminuir la eficacia del tratamiento y generar riesgos para la salud del paciente.'
+        },
+        {
+            type: 'text',
+            badge: 'Cumplimiento terapéutico',
+            title: 'Interrupción del tratamiento',
+            instruction: 'Explicá qué consecuencias puede tener suspender un medicamento antes del tiempo indicado.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('interrup')) c++; // interrupción
+                if (v.includes('recaid')) c++; // recaída
+                if (v.includes('eficac')) c++; // eficacia
+                if (v.includes('empeor')) c++; // empeorar (extra)
+                if (v.includes('reduc')) c++; // reducir (extra)
+                if (v.includes('enfermed')) c++; // enfermedad (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en tratamientos incompletos.',
+            explanation: 'Suspender un tratamiento antes de tiempo puede provocar recaídas, empeorar la enfermedad o reducir la eficacia del medicamento.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Errores en la medicación',
+            title: 'Consecuencias',
+            instruction: 'Seleccioná consecuencias posibles del uso inadecuado de medicamentos.',
+            items: [
+                { text: 'mejor control de la enfermedad', correct: false },
+                { text: 'aparición de efectos adversos', correct: true },
+                { text: 'riesgos para la salud', correct: true },
+                { text: 'disminución del efecto terapéutico', correct: true }
+            ],
+            tutor: 'Identificá solo consecuencias negativas.',
+            explanation: 'El uso incorrecto de medicamentos compromete la seguridad y la eficacia del tratamiento.'
+        },
+        {
+            type: 'text',
+            badge: 'Dosis',
+            title: 'Importancia del ajuste',
+            instruction: 'Explicá por qué respetar la dosis indicada es fundamental para la seguridad del paciente.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('cantid')) c++; // cantidad
+                if (v.includes('segurid')) c++; // seguridad
+                if (v.includes('eficac')) c++; // eficacia
+                if (v.includes('toxic')) c++; // toxicidad (extra)
+                if (v.includes('exces')) c++; // exceso (extra)
+                if (v.includes('perdida')) c++; // pérdida (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en exceso o falta.',
+            explanation: 'Respetar la dosis indicada evita toxicidad por exceso y pérdida de eficacia por dosis insuficiente.'
+        },
+        {
+            type: 'blanks',
+            badge: 'Administración segura',
+            title: 'Dosis y frecuencia',
+            instruction: 
+                'Completá las frases.<br><br>' +
+                '1. Administrar una dosis mayor a la indicada puede aumentar el riesgo de efectos __________.<br>' +
+                '2. Una dosis menor a la indicada puede reducir la __________ del tratamiento.',
+            blanks: ['adversos', 'eficacia'],
+            tutor: 'Pensá en exceso y falta.',
+            explanation: 'El equilibrio correcto de dosis es clave para un tratamiento seguro y eficaz.'
+        },
+        {
+            type: 'text',
+            badge: 'Frecuencia',
+            title: 'Intervalos de administración',
+            instruction: 'Explicá por qué es importante respetar los intervalos entre dosis.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('frecuenc')) c++; // frecuencia
+                if (v.includes('interval')) c++; // intervalo
+                if (v.includes('efect')) c++; // efecto
+                if (v.includes('manten')) c++; // mantener (extra)
+                if (v.includes('nivel')) c++; // niveles (extra)
+                if (v.includes('adecu')) c++; // adecuados (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en horarios.',
+            explanation: 'Respetar los intervalos permite mantener niveles adecuados del medicamento y asegurar su efecto terapéutico.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Factores de riesgo',
+            title: 'Uso inadecuado',
+            instruction: 'Seleccioná situaciones que pueden favorecer el uso incorrecto de medicamentos.',
+            items: [
+                { text: 'confundir horarios', correct: true },
+                { text: 'seguir la prescripción', correct: false },
+                { text: 'automedicación', correct: true },
+                { text: 'no leer indicaciones', correct: true }
+            ],
+            tutor: 'Buscá conductas de riesgo.',
+            explanation: 'Estas situaciones aumentan el riesgo de errores en la administración de medicamentos.'
+        },
+        {
+            type: 'text',
+            badge: 'Información al paciente',
+            title: 'Rol educativo',
+            instruction: 'Explicá por qué es importante que el paciente reciba información clara sobre su medicación.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('inform')) c++; // información
+                if (v.includes('compren')) c++; // comprensión
+                if (v.includes('segurid')) c++; // seguridad
+                if (v.includes('clar')) c++; // clara (extra)
+                if (v.includes('reduc')) c++; // reduce (extra)
+                if (v.includes('error')) c++; // errores (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en prevenir errores.',
+            explanation: 'La información clara mejora la comprensión del tratamiento y reduce errores en la administración del medicamento.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Uso responsable',
+            title: 'Medicación segura',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'La automedicación es una práctica segura en cualquier situación.', color: 'red' },
+                { text: 'Respetar dosis y horarios reduce riesgos asociados al medicamento.', color: 'green' },
+                { text: 'La información clara al paciente favorece el uso correcto del medicamento.', color: 'green' }
+            ],
+            tutor: 'Informar también es cuidar.',
+            explanation: 'El uso responsable del medicamento depende del cumplimiento y la información adecuada.'
+        },
+        {
+            type: 'text',
+            badge: 'Prevención de errores',
+            title: 'Uso seguro del medicamento',
+            instruction: 'Explicá qué acciones pueden prevenir errores en el uso de medicamentos.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('prevenc')) c++; // prevención
+                if (v.includes('control')) c++; // control
+                if (v.includes('segurid')) c++; // seguridad
+                if (v.includes('respet')) c++; // respetar (extra)
+                if (v.includes('indic')) c++; // indicaciones (extra)
+                if (v.includes('automedic')) c++; // automedicación (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en hábitos correctos.',
+            explanation: 'La prevención incluye respetar indicaciones, evitar la automedicación y consultar ante dudas para garantizar un uso seguro.'
+        },
+    ],
+
+    // ===================== ESCENARIOS =====================
+    escenarios: [
+        {
+            type: 'text',
+            badge: 'Escenario cotidiano',
+            title: 'Olvido de dosis',
+            instruction: 'Describí qué puede ocurrir si una persona olvida tomar una dosis de su medicamento.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('olvid')) c++; // olvido
+                if (v.includes('eficac')) c++; // eficacia
+                if (v.includes('tratamient')) c++; // tratamiento
+                if (v.includes('disminu')) c++; // disminuir (extra)
+                if (v.includes('afect')) c++; // afectar (extra)
+                if (v.includes('result')) c++; // resultado (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en continuidad del tratamiento.',
+            explanation: 'El olvido de una dosis puede disminuir la eficacia del tratamiento y afectar el resultado esperado si se repite con frecuencia.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Cumplimiento',
+            title: 'Dosis olvidada',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'Duplicar la dosis siguiente compensa el olvido anterior.', color: 'red' },
+                { text: 'Olvidar dosis en forma reiterada puede afectar la eficacia del tratamiento.', color: 'green' },
+                { text: 'Mantener horarios regulares ayuda a evitar olvidos.', color: 'green' }
+            ],
+            tutor: 'La regularidad sostiene el tratamiento.',
+            explanation: 'El cumplimiento de horarios es clave para un uso seguro del medicamento.'
+        },
+        {
+            type: 'text',
+            badge: 'Escenario domiciliario',
+            title: 'Automedicación',
+            instruction: 'Explicá qué riesgos puede generar la automedicación.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('automedic')) c++; // automedicación
+                if (v.includes('riesg')) c++; // riesgo
+                if (v.includes('segurid')) c++; // seguridad
+                if (v.includes('error')) c++; // errores (extra)
+                if (v.includes('dosis')) c++; // dosis (extra)
+                if (v.includes('advers')) c++; // adversos (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en falta de control.',
+            explanation: 'La automedicación puede generar errores de dosis, efectos adversos y tratamientos inadecuados.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Conductas de riesgo',
+            title: 'Automedicación',
+            instruction: 'Seleccioná conductas asociadas a la automedicación.',
+            items: [
+                { text: 'ajustar dosis por cuenta propia', correct: true },
+                { text: 'consultar indicaciones', correct: false },
+                { text: 'usar medicamentos sin indicación', correct: true },
+                { text: 'repetir tratamientos anteriores', correct: true }
+            ],
+            tutor: 'Buscá conductas sin control profesional.',
+            explanation: 'Estas conductas aumentan el riesgo de errores en el uso de medicamentos.'
+        },
+        {
+            type: 'text',
+            badge: 'Escenario de administración',
+            title: 'Confusión de horarios',
+            instruction: 'Describí qué consecuencias puede tener confundir los horarios de administración.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('horari')) c++; // horarios
+                if (v.includes('frecuenc')) c++; // frecuencia
+                if (v.includes('eficac')) c++; // eficacia
+                if (v.includes('concentra')) c++; // concentraciones (extra)
+                if (v.includes('inadecu')) c++; // inadecuadas (extra)
+                if (v.includes('reduc')) c++; // reducir (extra)
+                if (v.includes('efectiv')) c++; // efectividad (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en intervalos irregulares.',
+            explanation: 'La confusión de horarios puede generar concentraciones inadecuadas del medicamento y reducir su efectividad.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Frecuencia',
+            title: 'Horarios de administración',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'Tomar el medicamento a cualquier hora no modifica su efecto.', color: 'red' },
+                { text: 'Respetar los horarios mantiene niveles adecuados del medicamento.', color: 'green' },
+                { text: 'Usar alarmas puede ayudar a cumplir la frecuencia indicada.', color: 'green' }
+            ],
+            tutor: 'El horario también es parte del tratamiento.',
+            explanation: 'La frecuencia correcta favorece la eficacia y seguridad del medicamento.'
+        },
+        {
+            type: 'text',
+            badge: 'Escenario informativo',
+            title: 'Falta de comprensión',
+            instruction: 'Explicá por qué no comprender las indicaciones del medicamento puede generar errores.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('compren')) c++; // comprensión
+                if (v.includes('indic')) c++; // indicaciones
+                if (v.includes('error')) c++; // error
+                if (v.includes('durac')) c++; // duración (extra)
+                if (v.includes('dosis')) c++; // dosis (extra)
+                if (v.includes('horari')) c++; // horarios (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en instrucciones poco claras.',
+            explanation: 'La falta de comprensión puede llevar a errores de dosis, horarios o duración del tratamiento.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Prevención de errores',
+            title: 'Información clara',
+            instruction: 'Seleccioná acciones que ayudan a prevenir errores por falta de comprensión.',
+            items: [
+                { text: 'ignorar instrucciones', correct: false },
+                { text: 'leer las indicaciones', correct: true },
+                { text: 'confirmar horarios', correct: true },
+                { text: 'consultar ante dudas', correct: true }
+            ],
+            tutor: 'Buscá acciones preventivas.',
+            explanation: 'La información clara y confirmada reduce errores en la administración.'
+        },
+        {
+            type: 'text',
+            badge: 'Escenario de continuidad',
+            title: 'Duración del tratamiento',
+            instruction: 'Describí qué puede suceder si una persona interrumpe el tratamiento antes del tiempo indicado.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('interrup')) c++; // interrupción
+                if (v.includes('recaid')) c++; // recaída
+                if (v.includes('eficac')) c++; // eficacia
+                if (v.includes('provoc')) c++; // provocar (extra)
+                if (v.includes('disminu')) c++; // disminuir (extra)
+                if (v.includes('medicament')) c++; // medicamento (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en tratamientos incompletos.',
+            explanation: 'Interrumpir el tratamiento puede provocar recaídas y disminuir la eficacia del medicamento.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Tratamiento',
+            title: 'Cumplimiento y duración',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'La duración del tratamiento es parte de la indicación terapéutica.', color: 'green' },
+                { text: 'Completar el tratamiento indicado mejora los resultados.', color: 'green' },
+                { text: 'Suspender el medicamento al sentirse mejor no tiene consecuencias.', color: 'red' }
+            ],
+            tutor: 'Cumplir el tiempo indicado también es cuidarse.',
+            explanation: 'La duración correcta del tratamiento es esencial para su eficacia y seguridad.'
+        }
+    ],
+
+    // ===================== PRÁCTICA =====================
+    practica: [
+        {
+            type: 'checklist',
+            badge: 'Preparación',
+            title: 'Antes de administrar',
+            instruction: 'Seleccioná las acciones correctas antes de administrar un medicamento.',
+            items: [
+                { text: 'administrar sin control', correct: false },
+                { text: 'leer indicaciones', correct: true },
+                { text: 'confirmar horarios', correct: true },
+                { text: 'verificar dosis', correct: true }
+            ],
+            tutor: 'Primero se controla, después se administra.',
+            explanation: 'La verificación previa reduce errores y mejora la seguridad.'
+        },
+        {
+            type: 'text',
+            badge: 'Práctica cotidiana',
+            title: 'Organización del tratamiento',
+            instruction: 'Explicá por qué organizar horarios y dosis ayuda al uso correcto del medicamento.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('organiz')) c++; // organización
+                if (v.includes('horari')) c++; // horarios
+                if (v.includes('cumplimient')) c++; // cumplimiento
+                if (v.includes('facilit')) c++; // facilita (extra)
+                if (v.includes('reduc')) c++; // reduce (extra)
+                if (v.includes('olvid')) c++; // olvidos (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en evitar olvidos.',
+            explanation: 'La organización facilita el cumplimiento del tratamiento, reduce olvidos y previene errores en la administración.'
+        },
+        {
+            type: 'blanks',
+            badge: 'Administración segura',
+            title: 'Control básico',
+            instruction: 
+                'Completá las frases.<br><br>' +
+                '1. Antes de administrar un medicamento es importante verificar la __________ indicada.<br>' +
+                '2. Respetar los __________ evita errores en la frecuencia de administración.',
+            blanks: ['dosis', 'horarios'],
+            tutor: 'Pensá en cantidad y tiempo.',
+            explanation: 'Dosis y horarios son pilares del uso seguro del medicamento.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Buenas prácticas',
+            title: 'Administración',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'El control previo forma parte del uso responsable del medicamento.', color: 'green' },
+                { text: 'Administrar el medicamento sin leer indicaciones es seguro.', color: 'red' },
+                { text: 'Verificar la dosis antes de administrar reduce riesgos.', color: 'green' }
+            ],
+            tutor: 'Controlar antes de administrar es prevenir.',
+            explanation: 'Las buenas prácticas minimizan errores y protegen al paciente.'
+        },
+        {
+            type: 'text',
+            badge: 'Práctica preventiva',
+            title: 'Detección de errores',
+            instruction: 'Explicá qué debe hacerse si se detecta un error en la administración de un medicamento.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('error')) c++; // error
+                if (v.includes('correcc')) c++; // corrección
+                if (v.includes('prevenc')) c++; // prevención
+                if (v.includes('suspend')) c++; // suspender (extra)
+                if (v.includes('accion')) c++; // acción (extra)
+                if (v.includes('revis')) c++; // revisar (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en actuar a tiempo.',
+            explanation: 'Ante un error, debe suspenderse la acción incorrecta, revisar indicaciones y consultar para evitar consecuencias mayores.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Uso responsable',
+            title: 'Conductas correctas',
+            instruction: 'Seleccioná conductas que favorecen el uso responsable de medicamentos.',
+            items: [
+                { text: 'seguir indicaciones', correct: true },
+                { text: 'ajustar dosis por cuenta propia', correct: false },
+                { text: 'respetar duración del tratamiento', correct: true },
+                { text: 'consultar ante dudas', correct: true }
+            ],
+            tutor: 'Buscá conductas seguras.',
+            explanation: 'Estas conductas reducen riesgos y mejoran resultados.'
+        },
+        {
+            type: 'text',
+            badge: 'Continuidad',
+            title: 'Finalización del tratamiento',
+            instruction: 'Explicá por qué es importante completar el tratamiento indicado.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('duracion')) c++; // duración
+                if (v.includes('eficac')) c++; // eficacia
+                if (v.includes('prev')) c++; // prevención
+                if (v.includes('complet')) c++; // completar (extra)
+                if (v.includes('asegur')) c++; // asegura (extra)
+                if (v.includes('recaid')) c++; // recaídas (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en tratamientos incompletos.',
+            explanation: 'Completar el tratamiento asegura su eficacia y previene recaídas o fallas terapéuticas.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Cumplimiento',
+            title: 'Duración del tratamiento',
+            instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+            items: [
+                { text: 'La duración del tratamiento es parte de la indicación.', color: 'green' },
+                { text: 'Completar el tratamiento indicado mejora los resultados.', color: 'green' },
+                { text: 'Suspender el medicamento al sentirse mejor es una buena práctica.', color: 'red' }
+            ],
+            tutor: 'No suspendas un tratamiento antes de tiempo.',
+            explanation: 'La duración correcta es clave para la eficacia y seguridad.'
+        },
+        {
+            type: 'text',
+            badge: 'Prevención',
+            title: 'Hábitos seguros',
+            instruction: 'Explicá qué hábitos cotidianos ayudan a prevenir errores en el uso de medicamentos.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('habit')) c++; // hábitos
+                if (v.includes('prevenc')) c++; // prevención
+                if (v.includes('segurid')) c++; // seguridad
+                if (v.includes('organiz')) c++; // organizar (extra)
+                if (v.includes('leer')) c++; // leer (extra)
+                if (v.includes('consult')) c++; // consultar (extra)
+                return c >= 2;
+            },
+            tutor: 'Pensá en rutinas.',
+            explanation: 'Hábitos como organizar horarios, leer indicaciones y consultar dudas previenen errores y mejoran la seguridad.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Cierre práctico',
+            title: 'Uso seguro',
+            instruction: 'Seleccioná criterios correctos para un uso seguro de medicamentos.',
+            items: [
+                { text: 'verificar dosis', correct: true },
+                { text: 'ignorar indicaciones', correct: false },
+                { text: 'completar tratamiento', correct: true },
+                { text: 'respetar horarios', correct: true }
+            ],
+            tutor: 'El uso seguro es integral.',
+            explanation: 'El uso seguro combina control, cumplimiento y responsabilidad.'
+        }
+    ]
+};
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
